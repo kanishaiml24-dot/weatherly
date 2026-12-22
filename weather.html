@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Weatherly brings forecasts, historical climate analysis, and environmental insights together in one weather intelligence dashboard.">
+  <meta name="theme-color" content="#0d1d2f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>The Weatherly – Advanced Weather Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%230d1d2f%27/%3E%3Cpath d=%27M16 6c-4 5.5-6.5 9-6.5 12.5a6.5 6.5 0 0 0 13 0C22.5 15 20 11.5 16 6Z%27 fill=%27%2322d3ee%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="weather.css">
+  <script src="weather-aqi.js"></script>
+  <script src="weather-units.js"></script>
+  <script src="weather-validation.js"></script>
+  <script src="weather-report.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary sidebar">
+      <div class="sidebar-top">
+        <a href="#dashboard" class="brand" aria-label="The Weatherly home">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.4"/>
+              <path d="M18 6C13.5 12.2 10.5 16.3 10.5 20.5a7.5 7.5 0 0 0 15 0C25.5 16.3 22.5 12.2 18 6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M13.5 21.5c1.6 1.5 4.2 2 6.8 1.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="26.5" cy="9.5" r="2.6" fill="var(--cyan)"/>
+            </svg>
+          </div>
+          <div class="brand-text"><strong>The Weatherly</strong><small>Advanced Weather Intelligence</small></div>
+        </a>
+        <button class="mobile-menu-btn" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <nav class="nav" id="primaryNav" aria-label="Main navigation">
+        <a class="active" href="#dashboard" data-section="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></span><span data-i18n-section="dashboard">Dashboard</span></a>
+        <a href="#liveWeather" data-section="liveWeather"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span data-i18n-section="liveWeather">Live Weather</span></a>
+        <a href="#mapSection" data-section="mapSection"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span data-i18n-section="mapSection">Weather Map</span></a>
+        <a href="#forecast" data-section="forecast"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span data-i18n-section="forecast">Weather Forecast</span></a>
+        <a href="#analytics" data-section="analytics"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span><span data-i18n-section="analytics">Weather Analytics</span></a>
+        <a href="#history" data-section="history"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg></span><span data-i18n-section="history">Historical Weather</span></a>
+        <a href="#environment" data-section="environment"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8 0-14 3.5-14 10a6 6 0 0 0 6 6c6.5 0 8-8 8-16Z"/><path d="M4 21c3-5 7-8 12-11"/></svg></span><span data-i18n-section="environment">Environmental</span></a>
+        <a href="#alerts" data-section="alerts"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg></span><span data-i18n-section="alerts">Weather Alerts</span></a>
+        <a href="#settings" data-section="settings"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3"/><path d="M2 14h4m4-6h4m4 8h4"/></svg></span><span data-i18n-section="settings">Settings</span></a>
+        <a href="#about" data-section="about"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span data-i18n-section="about">About The Weatherly</span></a>
+      </nav>
+    </aside>
+    <main class="main" id="mainContent">
+      <header class="topbar">
+        <div class="title">
+          <div class="title-row"><h1>The Weatherly</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="live" id="dataOriginBadge" title="Weather provider and data type">
+            <span class="dot" aria-hidden="true"></span><span id="dataOriginLabel">MODEL DATA</span>
+          </div>
+          <button class="btn secondary btn-compact" id="refreshBtn" type="button" title="Refresh live weather and map data" disabled><span aria-hidden="true">↻</span> Refresh</button>
+        </div>
+      </header>
+      <section class="search-panel" aria-label="Location search">
+        <div class="searchbar">
+          <div class="search-input-wrap">
+            <label class="sr-only" for="placeInput">Search city, region, or coordinates (for example 12.97, 77.59)</label>
+            <input id="placeInput" type="search" placeholder="Search" autocomplete="off" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false">
+            <div id="searchSuggestions" class="suggestions" role="listbox" hidden></div>
+          </div>
+          <button class="btn" id="searchBtn" type="button">Analyze location</button>
+          <button class="btn secondary" id="gpsBtn" type="button">My location</button>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite">
+          <span class="status-spinner" id="globalSpinner" hidden aria-hidden="true"></span>
+          <span id="statusText">Search a location to load weather intelligence.</span>
+        </div>
+        <div id="dataFreshness" class="source-note" aria-live="polite"></div>
+        <div class="location-tools">
+          <button class="btn secondary btn-xs" id="saveFavoriteBtn" type="button" disabled>☆ Save location</button>
+          <button class="btn secondary btn-xs" id="shareLocationBtn" type="button" disabled>Share location</button>
+          <span id="shareLocationStatus" class="source-note" role="status" aria-live="polite"></span>
+          <div id="savedLocations" class="saved-locations" aria-label="Saved locations"></div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="section-block" aria-labelledby="dashboardHeading">
+        <div class="section-header-bar">
+          <div><p class="eyebrow">01 · EXECUTIVE OVERVIEW</p><h2 id="dashboardHeading">Weather Intelligence Dashboard</h2></div>
+          <div class="meta-timestamp" id="dashboardTimestamp">Awaiting location selection</div>
+        </div>
+        <div class="dashboard-summary-strip">
+          <div class="summary-stat"><small>Selected Location</small><strong id="dashLocation">No location selected</strong><span id="dashTimezone">Timezone: --</span></div>
+          <div class="summary-stat"><small>Current Condition</small><strong id="dashCondition">--</strong><span id="dashTempRange">Today: -- / --</span></div>
+          <div class="summary-stat"><small>Atmospheric Comfort</small><strong id="dashComfort">--</strong><span id="dashHumidityWind">Humidity -- · Wind --</span></div>
+          <div class="summary-stat"><small>Air &amp; Hazard Signal</small><strong id="dashHazard">--</strong><span id="dashAqiSummary">US AQI: --</span></div>
+        </div>
+        <section id="todaysAdvice" class="todays-advice" aria-labelledby="todaysAdviceHeading">
+          <div class="advice-heading">
+            <div>
+              <p class="eyebrow">PRACTICAL GUIDANCE</p>
+              <h3 id="todaysAdviceHeading">Today's Advice</h3>
+            </div>
+            <span class="advice-model-label">MODEL-BASED</span>
+          </div>
+          <p id="advicePeriod" class="advice-period">Select a location to view available forecast guidance.</p>
+          <div id="adviceGrid" class="advice-grid">
+            <div class="advice-empty">Location-based guidance will appear here when forecast data is available.</div>
+          </div>
+          <p class="advice-disclaimer">Guidance is generated from available forecast and environmental data. It is not an official warning. Follow your local meteorological and environmental agencies for official alerts.</p>
+        </section>
+        <div class="comparison-panel">
+          <div class="comparison-heading">
+            <div><h3>Compare locations</h3><p class="source-note">Compare up to four places: one selected location and up to three additional places.</p></div>
+          </div>
+          <form id="compareForm" class="compare-controls">
+            <label class="sr-only" for="compareInput">Add a city to compare</label>
+            <input id="compareInput" type="search" placeholder="Add a city to compare" autocomplete="off">
+            <button class="btn secondary" id="compareAddBtn" type="submit">Add city</button>
+          </form>
+          <div id="compareStatus" class="status compact-status" role="status" aria-live="polite"></div>
+          <div id="compareGrid" class="compare-grid"></div>
+          <article class="chart-card compare-chart-card">
+            <div class="chart-card-head"><h3>24-hour temperature outlook</h3><span class="chart-unit" id="compareChartUnit">°C</span></div>
+            <div class="chartbox"><canvas id="comparisonChart"></canvas></div>
+            <p class="source-note compare-chart-source">Open-Meteo hourly forecast · local time shown as elapsed hours</p>
+          </article>
+        </div>
+      </section>
+      <section id="liveWeather" class="section-block" aria-labelledby="liveHeading">
+        <div class="section-header-bar">
+          <div><p class="eyebrow">02 · CURRENT CONDITIONS</p><h2 id="liveHeading">Current Weather Estimate</h2></div>
+          <span class="data-badge model-badge">CURRENT MODEL SNAPSHOT</span>
+        </div>
+        <div class="live-layout">
+          <div class="card location-card">
+            <div class="location-line">
+              <div><div id="placeName" class="location-name">No location selected</div><div id="placeMeta" class="meta">Global location intelligence</div></div>
+              <div id="currentIcon" class="weather-icon" aria-hidden="true">🌍</div>
+            </div>
+            <div class="temp-hero-row">
+              <div id="currentTemp" class="weather-big">-- <span class="temp-unit">°C</span></div>
+              <div class="temp-sub-metrics"><div id="currentDesc" class="desc">Search a place for live weather.</div><div id="currentFeelsInline" class="feels-inline">Feels like --</div></div>
+            </div>
+            <div class="badges">
+              <div id="countryBadge" class="badge">Country: --</div>
+              <div id="adminBadge" class="badge">Region: --</div>
+              <div id="coordBadge" class="badge">Coordinates: --</div>
+              <div id="elevBadge" class="badge">Elevation: --</div>
+            </div>
+            <div class="sun-times">
+              <div class="sun-item"><span class="sun-label">Sunrise</span><b id="sunrise">--</b></div>
+              <div class="sun-item"><span class="sun-label">Sunset</span><b id="sunset">--</b></div>
+              <div class="sun-item"><span class="sun-label">Daylight</span><b id="daylightDuration">--</b></div>
+              <div class="sun-item"><span class="sun-label">Golden hour</span><b id="goldenHour">--</b><small id="goldenHourSub"></small></div>
+              <div class="sun-item"><span class="sun-label">Moon phase</span><b id="moonPhase">--</b><small id="moonIllumination"></small></div>
+            </div>
+            <div id="lastUpdated" class="updated">Current model time: --</div>
+          </div>
+          <div class="kpis" aria-label="Atmospheric metrics">
+            <div class="kpi"><small>Feels like</small><strong id="feels">--</strong><span class="kpi-sub" id="feelsSub">Apparent temperature</span></div>
+            <div class="kpi"><small>Humidity</small><strong id="humidity">--</strong><span class="kpi-sub" id="dewPointSub">Dew point: --</span></div>
+            <div class="kpi"><small>Wind speed</small><strong id="wind">--</strong><span class="kpi-sub" id="windGustSub">Gusts: --</span></div>
+            <div class="kpi wind-direction-kpi">
+              <small>Wind direction</small>
+              <div class="wind-compass-row">
+                <div id="windCompass" class="wind-compass" role="img" aria-label="Wind compass unavailable">
+                  <span class="wind-compass-n">N</span>
+                  <span class="wind-compass-arrow" id="windCompassArrow" aria-hidden="true">↑</span>
+                </div>
+                <strong id="windDirection">--</strong>
+              </div>
+              <span class="kpi-sub" id="windCardinalSub">Compass bearing</span>
+            </div>
+            <div class="kpi"><small>Atmospheric pressure</small><strong id="pressure">--</strong><span class="kpi-sub" id="pressureSub">Mean sea level</span></div>
+            <div class="kpi"><small>Visibility</small><strong id="visibility">--</strong><span class="kpi-sub">Horizontal range</span></div>
+            <div class="kpi"><small>UV index</small><strong id="uvIndex">--</strong><span class="kpi-sub" id="uvSub">Solar exposure</span></div>
+            <div class="kpi"><small>Cloud coverage</small><strong id="cloud">--</strong><span class="kpi-sub">Total sky cover</span></div>
+            <div class="kpi"><small>Precipitation now</small><strong id="rainNow">--</strong><span class="kpi-sub">Current model value</span></div>
+            <div class="kpi"><small>Rain nowcast</small><strong id="rainNowcast">--</strong><span class="kpi-sub" id="rainNowcastSub">2-hour 15-minute model estimate</span></div>
+          </div>
+        </div>
+      </section>
+      <section id="mapSection" class="card section-block" aria-labelledby="mapHeading">
+        <div class="section-title map-header">
+          <div><p class="eyebrow">03 · SPATIAL INTELLIGENCE</p><h2 id="mapHeading">Interactive Weather Map</h2></div>
+          <div class="map-toolbar">
+            <div class="layer-pills" role="group" aria-label="Weather map layers">
+              <button type="button" class="layer-btn active" data-layer="standard">Standard</button>
+              <button type="button" class="layer-btn" data-layer="temperature">Temperature</button>
+              <button type="button" class="layer-btn" data-layer="rainfall">Rainfall</button>
+              <button type="button" class="layer-btn" data-layer="wind">Wind</button>
+              <button type="button" class="layer-btn" data-layer="clouds">Clouds</button>
+              <button type="button" class="layer-btn" data-layer="radar">Live Radar</button>
+            </div>
+            <button type="button" class="btn secondary btn-xs" id="recenterMapBtn" disabled>Re-center</button>
+          </div>
+        </div>
+        <div class="map-canvas-wrap">
+          <div id="map" class="map" role="region" aria-label="Interactive weather map"></div>
+          <div id="mapLegend" class="map-legend" hidden aria-live="polite"></div>
+        </div>
+      </section>
+      <section id="forecast" class="card section-block" aria-labelledby="forecastHeading">
+        <div class="section-title">
+          <div><p class="eyebrow">04 · MULTI-HORIZON OUTLOOK</p><h2 id="forecastHeading">Weather Forecast</h2></div>
+          <div class="forecast-controls">
+            <div class="export-actions">
+              <button class="btn secondary btn-xs" id="exportForecastBtn" type="button" disabled>Export CSV</button>
+              <button class="btn secondary btn-xs" id="generateReportBtn" type="button" disabled>Generate report</button>
+              <button class="btn secondary btn-xs" id="printReportBtn" type="button" disabled>Print report</button>
+              <button class="btn secondary btn-xs" id="saveForecastPdfBtn" type="button" disabled>Save forecast PDF</button>
+              <span id="forecastReportStatus" class="report-action-status" role="status" aria-live="polite"></span>
+            </div>
+            <span class="data-badge forecast-badge">MODEL FORECAST</span>
+            <div class="segmented" role="group" aria-label="Forecast horizon">
+              <button type="button" class="seg-btn active" data-days="7">7-Day</button>
+              <button type="button" class="seg-btn" data-days="16">16-Day</button>
+            </div>
+          </div>
+        </div>
+        <div class="sub-section">
+          <div class="sub-header"><h3>24-Hour Hourly Forecast</h3><span class="sub-note">Temperature, precipitation probability, wind and humidity</span></div>
+          <div class="hourly-carousel">
+            <div class="hourly-scroll-area">
+              <div id="hourlyStrip" class="hourly-strip"><div class="empty">Search a location to load the hourly forecast.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sub-section">
+          <div class="sub-header"><h3 id="dailyForecastTitle">7-Day Daily Forecast</h3><span class="sub-note" id="forecastUncertaintyNote">Model outlook; uncertainty increases with horizon</span></div>
+          <div id="forecastGrid" class="forecast"><div class="empty">Search a location to load the daily forecast.</div></div>
+        </div>
+        <section id="weatherReportSection" class="weather-report card" aria-labelledby="weatherReportHeading" hidden>
+          <div id="weatherReportContent"></div>
+        </section>
+      </section>
+      <section id="analytics" class="card section-block" aria-labelledby="analyticsHeading">
+        <div class="section-title">
+          <div><p class="eyebrow">05 · ATMOSPHERIC ANALYTICS</p><h2 id="analyticsHeading">Advanced Weather Analytics</h2></div>
+          <div class="chart-toolbar"><label for="analyticsHorizon">Horizon</label><select id="analyticsHorizon"><option value="24">Next 24 hours</option><option value="72" selected>Next 72 hours</option><option value="168">Next 7 days</option></select></div>
+        </div>
+        <div class="analytics-grid">
+          <article class="chart-card chart-card-wide"><div class="chart-card-head"><h3>Temperature &amp; Feels-Like Trend</h3><span class="chart-unit" id="tempChartUnit">°C</span></div><div class="chartbox"><canvas id="tempAnalyticsChart"></canvas></div></article>
+          <article class="chart-card"><div class="chart-card-head"><h3>Humidity &amp; Dew Point Trend</h3><span class="chart-unit" id="humidityChartUnit">% / °C</span></div><div class="chartbox"><canvas id="humidityAnalyticsChart"></canvas></div></article>
+          <article class="chart-card"><div class="chart-card-head"><h3>Precipitation &amp; Probability Analysis</h3><span class="chart-unit" id="rainChartUnit">mm / %</span></div><div class="chartbox"><canvas id="rainAnalyticsChart"></canvas></div></article>
+          <article class="chart-card"><div class="chart-card-head"><h3>Wind Speed &amp; Gust Analysis</h3><span class="chart-unit" id="windChartUnit">km/h</span></div><div class="chartbox"><canvas id="windAnalyticsChart"></canvas></div></article>
+          <article class="chart-card"><div class="chart-card-head"><h3>Atmospheric Pressure Trend</h3><span class="chart-unit" id="pressureChartUnit">hPa</span></div><div class="chartbox"><canvas id="pressureAnalyticsChart"></canvas></div></article>
+        </div>
+      </section>
+      <section id="history" class="card section-block" aria-labelledby="historyHeading">
+        <div class="section-title">
+          <div><p class="eyebrow">06 · REANALYSIS &amp; CLIMATE ARCHIVE</p><h2 id="historyHeading">Historical Weather &amp; Climate Comparisons</h2></div>
+          <div class="export-actions">
+            <button class="btn secondary btn-xs" id="exportHistoryBtn" type="button" disabled>Export history CSV</button>
+            <button class="btn secondary btn-xs" id="generateHistoryReportBtn" type="button" disabled>Generate historical report</button>
+            <button class="btn secondary btn-xs" id="printHistoryReportBtn" type="button" disabled>Print historical report</button>
+            <button class="btn secondary btn-xs" id="saveHistoryPdfBtn" type="button" disabled>Save historical PDF</button>
+            <span id="historyReportStatus" class="report-action-status" role="status" aria-live="polite"></span>
+            <span class="data-badge history-badge">HISTORICAL REANALYSIS</span>
+          </div>
+        </div>
+        <div class="history-split">
+          <div class="history-pane">
+            <h3 class="pane-title">Date Range Analysis</h3>
+            <div class="controls">
+              <div class="control"><label for="histStart">Start date</label><input type="date" id="histStart" aria-describedby="histStartError"><small class="field-error" id="histStartError"></small></div>
+              <div class="control"><label for="histEnd">End date</label><input type="date" id="histEnd" aria-describedby="histEndError"><small class="field-error" id="histEndError"></small></div>
+              <div class="control"><label for="histType">Resolution</label><select id="histType"><option value="hourly">Hourly moments</option><option value="daily">Daily summary</option></select></div>
+              <div class="control control-action"><button class="btn" id="analyzePastButton" type="button" disabled>Analyze past</button></div>
+            </div>
+            <div id="historyDateHelp" class="status compact-status" aria-live="polite"></div>
+            <small class="source-note">ERA5 availability may differ by provider update. This dashboard applies Open-Meteo's 5-day archive safety lag; dates near the boundary can still be unavailable and should be retried later.</small>
+          </div>
+        </div>
+        <div id="historyMessage" class="status result-status" role="status" aria-live="polite"></div>
+        <div id="historySummaryMetrics" class="history-kpis" hidden></div>
+        <div id="historyCoverageStatus" class="status compact-status" role="status" aria-live="polite"></div>
+        <div class="history-charts-grid">
+          <div class="chartbox tall"><canvas id="historyChart"></canvas></div>
+          <div class="chartbox tall"><canvas id="historyEnvChart"></canvas></div>
+        </div>
+        <div id="historyComparisonTables" class="history-comparison-tables" hidden></div>
+        <section id="historyReportSection" class="weather-report card" aria-labelledby="historyReportHeading" hidden>
+          <div id="historyReportContent"></div>
+        </section>
+        <div class="trend-divider" id="trends">
+          <div class="sub-header"><div><h3>Long-Term Climate Trend &amp; Historical Comparison</h3><span class="sub-note">Compare annual temperature or rainfall across decades, using complete archive years</span></div></div>
+          <div class="controls">
+            <div class="control"><label for="trendStart">Start year</label><input type="number" id="trendStart" min="1940" max="2100" value="2000"></div>
+            <div class="control"><label for="trendEnd">End year</label><input type="number" id="trendEnd" min="1940" max="2100" value="2025"></div>
+            <div class="control"><label for="trendMetric">Climate metric</label><select id="trendMetric"><option value="temp_mean">Mean temperature</option><option value="temp_max">Maximum temperature</option><option value="temp_min">Minimum temperature</option><option value="rain">Annual precipitation</option></select></div>
+            <div class="control control-action"><button class="btn" id="runTrendBtn" type="button" disabled>Run climate trend</button></div>
+          </div>
+          <div id="trendMessage" class="status result-status" role="status" aria-live="polite"></div>
+          <div class="chartbox tall"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="history-pane moment-inspector-pane">
+          <h3 class="pane-title">Specific Past Hour Inspector</h3>
+          <div class="moment-controls">
+            <div class="control"><label for="histMomentDate">Specific past date</label><input type="date" id="histMomentDate" aria-describedby="histMomentDateError"><small class="field-error" id="histMomentDateError"></small></div>
+            <div class="control moment-time-control">
+              <label for="histMomentHour">Local hour</label>
+              <div class="moment-time-grid">
+                <select id="histMomentHour" aria-describedby="histMomentTimeError">
+                  <option value="1">01</option><option value="2">02</option><option value="3">03</option>
+                  <option value="4">04</option><option value="5">05</option><option value="6">06</option>
+                  <option value="7">07</option><option value="8">08</option><option value="9">09</option>
+                  <option value="10">10</option><option value="11">11</option><option value="12" selected>12</option>
+                </select>
+                <div class="moment-period" role="group" aria-label="AM or PM">
+                  <button type="button" id="momentPeriodAM" class="moment-period-btn" data-period="AM" aria-pressed="false">AM</button>
+                  <button type="button" id="momentPeriodPM" class="moment-period-btn active" data-period="PM" aria-pressed="true">PM</button>
+                </div>
+              </div>
+              <input type="hidden" id="histMomentTime" value="00:00">
+              <small class="field-error" id="histMomentTimeError"></small>
+              <small id="momentSelectionPreview" class="moment-selection-preview">Selected local time: 12:00 PM</small>
+            </div>
+            <div class="control control-action"><button class="btn secondary" id="analyzeHourButton" type="button" disabled>Analyze hour</button></div>
+          </div>
+          <div id="historyMoment" class="analysis result-block" aria-live="polite">Select a location, date, and hour to inspect a past weather moment.</div>
+        </div>
+      </section>
+      <section id="environment" class="card section-block" aria-labelledby="envHeading">
+        <div class="section-title"><div><p class="eyebrow">07 · ATMOSPHERIC COMPOSITION</p><h2 id="envHeading">Environmental Monitoring</h2></div><p id="airQualitySource">Open-Meteo Air Quality</p></div>
+        <div id="airQualityStatus" class="status compact-status" role="status" aria-live="polite">Select a location to load environmental data.</div>
+        <div class="environment-grid">
+          <div class="environment-card"><small>US AQI</small><strong id="usAqi">--</strong><span id="aqiCategory">Not available</span></div>
+          <div class="environment-card"><small>European AQI</small><strong id="euAqi">--</strong><span id="euAqiCategory">Not available</span></div>
+          <div class="environment-card"><small>PM2.5</small><strong id="pm25">--</strong><span>µg/m³ · Fine particulates</span></div>
+          <div class="environment-card"><small>PM10</small><strong id="pm10">--</strong><span>µg/m³ · Coarse particulates</span></div>
+          <div class="environment-card"><small>UV index</small><strong id="environmentUv">--</strong><span id="environmentUvCat">Solar exposure</span></div>
+          <div class="environment-card"><small>Ozone (O₃)</small><strong id="ozoneVal">--</strong><span>µg/m³ · Model estimate</span></div>
+          <div class="environment-card"><small>Nitrogen dioxide (NO₂)</small><strong id="no2Val">--</strong><span>µg/m³ · Model estimate</span></div>
+          <div class="environment-card"><small>Dust concentration</small><strong id="dustVal">--</strong><span>µg/m³ · Model estimate</span></div>
+        </div>
+        <div id="environmentUpdated" class="source-note">Air-quality values are model estimates, not regulatory monitoring-station measurements.</div>
+      </section>
+      <section id="alerts" class="section-block" aria-labelledby="alertsHeading">
+        <div class="analysis-grid">
+          <div class="card">
+            <div class="section-title"><div><p class="eyebrow">08 · METEOROLOGICAL BRIEFING</p><h2 id="alertsHeading">Atmospheric Interpretation</h2></div><span class="data-badge model-badge">RULE-BASED SUMMARY</span></div>
+            <div class="official-warning-box" id="officialWarningBox">
+              <strong>Official Government Weather Warnings:</strong> <span>Unavailable — no official national meteorological warning feed (e.g., NWS, MeteoAlarm) is connected in this browser-only dashboard. Verify official alerts with your local meteorological agency.</span>
+            </div>
+            <div id="analysis" class="analysis">Select a location to generate an atmospheric assessment.</div>
+            <div class="alert-tier-heading">API-Derived Risk Indicators (72-Hour Forecast Thresholds)</div>
+            <div id="hazardTimeline" class="hazard-timeline" aria-live="polite"></div>
+            <div class="alert-tier-heading">Informational Notifications</div>
+            <div id="informationalNotes" class="hazard-timeline" aria-live="polite"></div>
+            <div class="alert-tier-heading">Plain-language guidance</div>
+            <div id="adviceCards" class="advice-grid" aria-live="polite">
+              <div class="advice-card"><span aria-hidden="true">☂️</span><div><strong>Umbrella</strong><p>Advice appears after weather data loads.</p></div></div>
+              <div class="advice-card"><span aria-hidden="true">😷</span><div><strong>AQI mask</strong><p>Advice appears after air-quality data loads.</p></div></div>
+              <div class="advice-card"><span aria-hidden="true">☀️</span><div><strong>UV protection</strong><p>Advice appears after UV data loads.</p></div></div>
+              <div class="advice-card"><span aria-hidden="true">👕</span><div><strong>Clothing</strong><p>Advice appears after temperature data loads.</p></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title"><div><p class="eyebrow">NON-OFFICIAL INDICATORS</p><h2>Weather Risk &amp; Advisory Matrix</h2></div></div>
+            <div class="risk-grid">
+              <div class="risk"><span>Thermal stress</span><b id="heatRisk">--</b></div>
+              <div class="risk"><span>Precipitation</span><b id="rainRisk">--</b></div>
+              <div class="risk"><span>Wind / Gusts</span><b id="windRisk">--</b></div>
+              <div class="risk"><span>Humidity</span><b id="humidityRisk">--</b></div>
+              <div class="risk"><span>UV exposure</span><b id="uvRisk">--</b></div>
+              <div class="risk"><span>Air quality</span><b id="aqiRisk">--</b></div>
+            </div>
+            <p class="source-note"><strong>Provider notice:</strong> Open-Meteo does not provide official government severe-weather warnings. These indicators are estimates, not an alert service.</p>
+          </div>
+        </div>
+      </section>
+      <section id="settings" class="card section-block" aria-labelledby="settingsHeading">
+        <div class="section-title"><div><p class="eyebrow">09 · PLATFORM PREFERENCES</p><h2 id="settingsHeading">Settings &amp; Display Preferences</h2></div><p>Preferences save in this browser</p></div>
+        <div class="settings-grid">
+          <div class="setting-item"><div><label for="languageSelect"><strong>Language</strong></label><p class="source-note">Choose the dashboard interface language.</p></div><select id="languageSelect"><option value="en">English</option><option value="ta">தமிழ் (Tamil)</option><option value="hi">हिन्दी (Hindi)</option></select></div>
+          <div class="setting-item"><div><label for="unitTemp"><strong>Temperature unit</strong></label><p class="source-note">Used across live conditions, forecasts and charts.</p></div><select id="unitTemp"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select></div>
+          <div class="setting-item"><div><label for="unitWind"><strong>Wind speed unit</strong></label><p class="source-note">Choose km/h, mph or m/s.</p></div><select id="unitWind"><option value="kmh">km/h</option><option value="mph">mph</option><option value="ms">m/s</option></select></div>
+          <div class="setting-item"><div><label for="unitPressure"><strong>Pressure and precipitation</strong></label><p class="source-note">Metric or imperial display units.</p></div><select id="unitPressure"><option value="metric">hPa and mm</option><option value="imperial">inHg and in</option></select></div>
+          <div class="setting-item"><div><label for="themeSelect"><strong>Appearance</strong></label><p class="source-note">Choose a light or dark display theme.</p></div><select id="themeSelect"><option value="light">Light theme</option><option value="dark">Dark theme</option></select></div>
+          <div class="setting-item"><div><label for="autoRefreshSelect"><strong>Auto-refresh interval</strong></label><p class="source-note">Refreshes current weather and map data for the selected city.</p></div><select id="autoRefreshSelect"><option value="0">Manual only</option><option value="300000">Every 5 minutes</option><option value="900000">Every 15 minutes</option><option value="1800000">Every 30 minutes</option></select></div>
+          <div class="setting-item"><div><label for="weatherNotifications"><strong>Browser weather notifications</strong></label><p class="source-note">Optional model-based severe-signal notifications while this dashboard is open. Not official warnings.</p></div><label class="notification-toggle"><input id="weatherNotifications" type="checkbox"><span>Enable notifications</span></label></div>
+          <div class="setting-item"><div><h3>Reset preferences</h3><p class="source-note">Restore The Weatherly's default display and refresh settings.</p></div><button class="btn secondary" type="button" id="resetSettingsBtn">Reset defaults</button></div>
+        </div>
+      </section>
+      <section id="about" class="about-section section-block" aria-labelledby="aboutHeading">
+        <div class="about-hero">
+          <div class="about-hero-copy">
+            <p class="eyebrow">WEATHER, MADE CLEARER</p>
+            <h2 id="aboutHeading">About The Weatherly</h2>
+            <p class="about-subtitle">Understanding Weather. Empowering Decisions.</p>
+            <p class="about-intro">The Weatherly is an intelligent weather monitoring and analysis platform designed to make atmospheric information easier to understand, explore, and use. Forecasts, historical climate information, and environmental insights come together in one centralized dashboard.</p>
+            <span class="about-promise"><span aria-hidden="true">✦</span> Complex data, made meaningful</span>
+          </div>
+          <div class="about-hero-art" aria-hidden="true">
+            <div class="about-sun"></div>
+            <div class="about-orbit"></div>
+            <div class="about-cloud about-cloud-back"></div>
+            <div class="about-cloud about-cloud-front"></div>
+            <div class="about-rain"><i></i><i></i><i></i></div>
+            <div class="about-art-caption">A clearer view of the atmosphere</div>
+          </div>
+        </div>
+
+        <div class="about-content">
+          <div class="about-section-heading">
+            <p class="eyebrow">WHAT WE OFFER</p>
+            <h3>Weather intelligence, all in one place</h3>
+            <p>Explore conditions, patterns, and environmental signals through tools designed to make the bigger picture easier to see.</p>
+          </div>
+          <div class="about-offer-grid">
+            <article class="about-offer-card">
+              <span class="about-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42M3 12h2m14 0h2M5.64 18.36l1.42-1.42m9.88-9.88 1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg></span>
+              <h4>Current Conditions</h4>
+              <p>Review the latest available weather conditions and atmospheric readings for locations around the world.</p>
+            </article>
+            <article class="about-offer-card">
+              <span class="about-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+              <h4>Interactive Weather Maps</h4>
+              <p>Explore geographic weather patterns with map layers for temperature, rainfall, wind, clouds, and radar.</p>
+            </article>
+            <article class="about-offer-card">
+              <span class="about-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <h4>Hourly &amp; Daily Forecasts</h4>
+              <p>See upcoming conditions at a glance, from the next hours through the extended daily outlook.</p>
+            </article>
+            <article class="about-offer-card">
+              <span class="about-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span>
+              <h4>Advanced Analytics</h4>
+              <p>Follow temperature, humidity, precipitation, wind, and pressure trends through clear visualizations.</p>
+            </article>
+            <article class="about-offer-card">
+              <span class="about-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9m6 7V5m6 11v-4"/></svg></span>
+              <h4>Historical Climate Analysis</h4>
+              <p>Inspect past weather records and compare long-term temperature and precipitation patterns.</p>
+            </article>
+            <article class="about-offer-card">
+              <span class="about-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s8-4 8-11V5l-8-3-8 3v5c0 7 8 11 8 11Z"/><path d="M8 12h8m-4-4v8"/></svg></span>
+              <h4>Environmental Monitoring</h4>
+              <p>Explore air-quality estimates, particulate readings, UV levels, and other environmental indicators.</p>
+            </article>
+            <article class="about-offer-card">
+              <span class="about-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 8v5m0 3h.01"/></svg></span>
+              <h4>Weather Risk Insights</h4>
+              <p>Understand forecast signals and potential risks through informative, model-based indicators.</p>
+            </article>
+          </div>
+
+          <div class="about-purpose-grid">
+            <article class="about-purpose-card">
+              <span class="about-purpose-label">OUR MISSION</span>
+              <h3>Make weather intelligence accessible</h3>
+              <p>We combine modern technology, data visualization, and atmospheric analysis to turn complex weather information into clear, useful insights.</p>
+            </article>
+            <article class="about-purpose-card about-vision-card">
+              <span class="about-purpose-label">OUR VISION</span>
+              <h3>A smarter way to understand weather</h3>
+              <p>We envision a connected weather information ecosystem that helps people better understand conditions and make informed decisions.</p>
+            </article>
+          </div>
+
+          <div class="about-cta">
+            <div>
+              <p class="eyebrow">YOUR WEATHER, IN CONTEXT</p>
+              <h3>Explore the atmosphere with confidence.</h3>
+              <p>Bring forecasts, maps, and meaningful analysis into your next weather check.</p>
+            </div>
+            <a class="btn about-cta-button" href="#dashboard">Explore Dashboard <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <strong>The Weatherly – Advanced Weather Intelligence</strong><br>
+        Forecast, ensemble uncertainty, geocoding, air quality and historical estimates by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
+        Reverse geocoding by <a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener">BigDataCloud</a> ·
+        Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> ·
+        Radar by <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>.<br>
+        Weather and environmental values are model outputs and reanalysis estimates, not official emergency alerts.
+      </footer>
+    </main>
+  </div>
+  <script src="weather.js"></script>
+</body>
+</html>

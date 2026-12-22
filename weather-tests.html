@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Weatherly – Verification Test Suite</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 20px; color: #172b3b; background: #f5f7fa; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p.sub { margin: 0 0 18px; color: #4a5e70; font-size: 14px; }
+    .summary { padding: 14px 18px; border-radius: 10px; font-weight: 700; margin-bottom: 18px; border: 1px solid #cbd5de; background: #ffffff; }
+    .summary.pass { border-color: #23816b; color: #23816b; }
+    .summary.fail { border-color: #c64d4d; color: #c64d4d; }
+    .case { padding: 12px 16px; margin-bottom: 10px; border-radius: 8px; background: #ffffff; border: 1px solid #e1e7ed; display: flex; justify-content: space-between; gap: 12px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .badge.pass { background: rgba(35, 129, 107, 0.14); color: #23816b; }
+    .badge.fail { background: rgba(198, 77, 77, 0.14); color: #c64d4d; }
+    .err { color: #c64d4d; font-size: 12px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>The Weatherly – Data Accuracy &amp; Report Verification Suite</h1>
+  <p class="sub">Verifies API validation, unit conversions, timezone handling, null safety, ensemble spread, historical consistency, report generation, and CSV exports.</p>
+  <div id="summary" class="summary">Running tests...</div>
+  <div id="results"></div>
+
+  <script src="weather-aqi.js"></script>
+  <script src="weather-units.js"></script>
+  <script src="weather-validation.js"></script>
+  <script src="weather-report.js"></script>
+  <script src="weather-tests.js"></script>
+  <script>
+    (function () {
+      const results = window.WeatherTests.runAllTests();
+      const passed = results.filter(r => r.passed).length;
+      const summary = document.getElementById("summary");
+      summary.textContent = `${passed} / ${results.length} verification tests passed.`;
+      summary.className = `summary ${passed === results.length ? "pass" : "fail"}`;
+      document.getElementById("results").innerHTML = results.map(r => `
+        <div class="case">
+          <div>
+            <strong>${r.name}</strong>
+            ${r.error ? `<div class="err">${r.error}</div>` : ""}
+          </div>
+          <span class="badge ${r.passed ? "pass" : "fail"}">${r.passed ? "PASS" : "FAIL"}</span>
+        </div>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>

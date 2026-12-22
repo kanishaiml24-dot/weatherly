@@ -1,0 +1,18 @@
+{
+  "name": "The Weatherly",
+  "short_name": "Weatherly",
+  "description": "Advanced weather intelligence dashboard.",
+  "start_url": "./weather.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#0d1d2f",
+  "icons": [
+    {
+      "src": "weatherly-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
